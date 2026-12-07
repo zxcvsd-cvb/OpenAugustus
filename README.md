@@ -1,5 +1,11 @@
 # OpenAugustus — 定制版
 
+[![Build](https://github.com/zxcvsd-cvb/OpenAugustus/actions/workflows/build.yml/badge.svg)](https://github.com/zxcvsd-cvb/OpenAugustus/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/zxcvsd-cvb/OpenAugustus?label=release)](https://github.com/zxcvsd-cvb/OpenAugustus/releases)
+[![JDK](https://img.shields.io/badge/JDK-8-orange)](https://adoptium.net/temurin/releases/?version=8)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.8.9-green)](https://www.minecraft.net/)
+[![License](https://img.shields.io/badge/license-MIT%20(upstream)-blue)](#%E8%AE%B8%E5%8F%AF%E8%AF%81)
+
 > **本仓库为 OpenAugustus b4.23.3 的二次定制版本。**
 > 所有新增 / 修复 / 删除的详细说明请见 **[CHANGELOG-CUSTOM.md](CHANGELOG-CUSTOM.md)**。
 
@@ -182,3 +188,27 @@ Augustus b4.23.3 uses a multi-layer protection stack combining an encrypted in-m
   2. Renamed and relocated all `2,064` obfuscated classes, `18,915` fields, and `16,727` method override groups to clean semantic/upstream packages and names via `javac` AST refactoring.
   3. Replaced decompiler locals/labels/casts/bridges and re-nested all `914` `$` inner classes back into their enclosing files.
   4. Verified exact behavior against the baseline classes via ASM bytecode equivalence checking and differential runtime tests.
+
+---
+
+## 许可证
+
+本项目基于 **OpenAugustus**（上游作者所有）进行二次定制。
+
+| 项目 | 说明 |
+|---|---|
+| 上游代码 | 版权归 OpenAugustus 原作者所有 |
+| 本次定制部分 | 遵循上游原有许可 |
+| 修改内容 | 见 [CHANGELOG-CUSTOM.md](CHANGELOG-CUSTOM.md) |
+
+**使用限制：**
+
+本客户端仅供**个人学习与技术研究**使用。请勿用于：
+
+- 商业用途 / 付费分发
+- 任何违反 Minecraft EULA 的行为
+- 在公开服务器上作弊影响他人游戏体验
+
+因使用本项目产生的任何后果（包括但不限于账号封禁、数据丢失、法律纠纷）由使用者自行承担。
+
+若上游作者认为本仓库不当，请提 Issue 联系，会立即处理。
