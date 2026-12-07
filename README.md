@@ -23,6 +23,14 @@ mvn clean package
 > **要求：** JDK **8**（必须）、Maven 3.6+、内存 ≥ 4 GB。
 > `libs/augustus-runtime-deps.jar`（55 MB）是必需依赖，不可删除。
 
+### 文档
+
+| 文档 | 内容 |
+|---|---|
+| [CHANGELOG-CUSTOM.md](CHANGELOG-CUSTOM.md) | 所有新增 / 修复 / 删除的详细说明、根因分析 |
+| [CI-AND-MCP.md](CI-AND-MCP.md) | GitHub Actions 构建、分支保护、MCP 接入配置 |
+
+
 ### 功能使用
 
 **自定义主菜单背景：**
