@@ -1,0 +1,46 @@
+# ===== 换行符 =====
+* text=auto eol=lf
+
+# Windows 批处理需要 CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# 明确标记为二进制，避免 git 误判与行尾转换
+*.jar   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.bmp   binary
+*.ttf   binary
+*.otf   binary
+*.ogg   binary
+*.mp3   binary
+*.wav   binary
+*.zip   binary
+*.dll   binary
+*.so    binary
+*.dylib binary
+*.exe   binary
+*.obj   binary
+*.bin   binary
+*.nbt   binary
+*.dat   binary
+
+# ===== 语言统计 =====
+*.java  linguist-language=Java
+*.glsl  linguist-language=GLSL
+*.frag  linguist-language=GLSL
+*.vert  linguist-language=GLSL
+
+# ===== 标记为文档/资源，折叠在 GitHub 语言统计之外 =====
+*.md        linguist-documentation
+src/main/resources/**  linguist-vendored
+libs/**                linguist-vendored
+
+# ===== diff 行为 =====
+*.class  -diff
+*.jar    -diff
+*.png    -diff
+*.jpg    -diff
+*.mp3    -diff

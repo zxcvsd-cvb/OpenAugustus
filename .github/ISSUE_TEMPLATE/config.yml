@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 构建与使用说明
+    url: https://github.com/zxcvsd-cvb/OpenAugustus/blob/main/CHANGELOG-CUSTOM.md
+    about: 先看变更说明与构建步骤，可能已经回答了你的问题
