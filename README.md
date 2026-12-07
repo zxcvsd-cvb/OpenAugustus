@@ -11,6 +11,15 @@
 | 🔧 **修复** | NameProtect 开启不生效、自定义背景不显示、退出后背景重置、配置保存丢失、1.9+ 服务器血量显示 |
 | ➖ **删除** | 视频背景功能（JavaCV/FFmpeg，减少 23 MB）、音乐模块、LOF 视觉主题（导致崩溃已回滚） |
 
+### 构建工具
+
+仓库自带两个辅助脚本（`tools/`）：
+
+```bash
+./tools/check-env.sh    # 环境自检（Java/Maven/依赖/源码完整性，13 项检查）
+./tools/build.sh        # 一键构建
+```
+
 ### 快速构建
 
 ```bash
@@ -30,6 +39,7 @@ mvn clean package
 | [CHANGELOG-CUSTOM.md](CHANGELOG-CUSTOM.md) | 所有新增 / 修复 / 删除的详细说明、根因分析 |
 | [CI-AND-MCP.md](CI-AND-MCP.md) | GitHub Actions 构建、分支保护、MCP 接入配置 |
 | [version/README.md](version/README.md) | 版本清单 JSON 说明与 FCL 安装步骤 |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南、提交规范、硬性约定 |
 
 
 ### 功能使用
