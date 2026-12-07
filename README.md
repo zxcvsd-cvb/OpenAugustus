@@ -29,6 +29,7 @@ mvn clean package
 |---|---|
 | [CHANGELOG-CUSTOM.md](CHANGELOG-CUSTOM.md) | 所有新增 / 修复 / 删除的详细说明、根因分析 |
 | [CI-AND-MCP.md](CI-AND-MCP.md) | GitHub Actions 构建、分支保护、MCP 接入配置 |
+| [version/README.md](version/README.md) | 版本清单 JSON 说明与 FCL 安装步骤 |
 
 
 ### 功能使用
