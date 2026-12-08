@@ -17,6 +17,23 @@
 | 🔧 **修复** | NameProtect 开启不生效、自定义背景不显示、退出后背景重置、配置保存丢失、1.9+ 服务器血量显示 |
 | ➖ **删除** | 视频背景功能（JavaCV/FFmpeg，减少 23 MB）、音乐模块、LOF 视觉主题（导致崩溃已回滚） |
 
+### DangoMusic 音乐插件
+
+本版本接入了 DangoMusic 音乐插件，支持网易云 / QQ 音乐 / 酷狗三音源、
+3D 世界歌词、灵动岛、二维码扫码登录。
+
+接入过程中修复了 4 个问题，完整技术文档见 **[music-patch/README.md](music-patch/README.md)**：
+
+| # | 问题 | 根因 |
+|---|---|---|
+| 1 | 模块不出现 | `AugustusModule` 未被实例化 |
+| 2 | 播放无声 | LWJGL 2/3 的 `alcGetCurrentContext` 签名不匹配 |
+| 3 | 二维码不显示 | 缺 zxing 库 |
+| 4 | 3D 歌词不渲染 | `FontRenderer.getCharWidth` 是 private |
+
+> **重要**：3D 歌词和灵动岛默认关闭，需在 ClickGui → `RENDER` → `DangoMusic`
+> 中手动开启 `HudOverlay` 和 `WorldLyrics`。
+
 ### 构建工具
 
 仓库自带两个辅助脚本（`tools/`）：
@@ -46,6 +63,7 @@ mvn clean package
 | [CI-AND-MCP.md](CI-AND-MCP.md) | GitHub Actions 构建、分支保护、MCP 接入配置 |
 | [version/README.md](version/README.md) | 版本清单 JSON 说明与 FCL 安装步骤 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南、提交规范、硬性约定 |
+| [music-patch/README.md](music-patch/README.md) | **DangoMusic 音乐插件接入修复**（音频/二维码/3D歌词）|
 
 
 ### 功能使用

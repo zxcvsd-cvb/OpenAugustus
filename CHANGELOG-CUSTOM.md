@@ -568,3 +568,101 @@ HUD 的 ArrayList 显示走独立渲染路径，NameProtect 覆盖情况未验�
 ---
 
 *本文档由定制过程自动生成，记录所有变更与决策依据。*
+
+---
+
+## v1.0.1 — DangoMusic 音乐插件接入修复
+
+完整技术文档见 **[music-patch/README.md](music-patch/README.md)**。
+
+### 新增
+
+- 接入 **DangoMusic** 音乐插件（Kotlin，384 个类）
+  - 网易云 / QQ 音乐 / 酷狗 三音源
+  - 3D 世界歌词、灵动岛、歌曲卡片
+  - 二维码扫码登录
+  - MP3 / FLAC / Ogg Vorbis 解码
+
+### 修复
+
+| # | 问题 | 根因 |
+|---|---|---|
+| 1 | 音乐模块完全不出现 | `AugustusModule` 未被实例化 |
+| 2 | 播放无声 + `NoSuchMethodError` | LWJGL 2/3 的 `alcGetCurrentContext` 签名不匹配 |
+| 3 | 二维码不显示 | 缺 zxing 库 |
+| 4 | 3D 歌词/灵动岛不渲染 | `FontRenderer.getCharWidth` 是 private |
+
+#### 详细说明
+
+**① 模块注入位置**
+
+必须放在 `Augustus.initializeClient()` 中 `putfield moduleManager` **之后**：
+
+```
+118: putfield moduleManager
+121: new AugustusModule      ← 这里
+129: putfield dangoMusic
+```
+
+不能放在 `ModuleManager.<init>` 的 `return` 前 —— 因为 `AugustusModule`
+构造时调 `setToggled(true)` → `toggle()` → `getModuleManager().sortModules()`，
+此时 `moduleManager` 还是 `null`，会 NPE。
+
+**② 音频输出（核心）**
+
+FCL / Krypton 实际跑 **LWJGL 3.3.6**（`LWJGLX` 兼容层提供 LWJGL2 类名），
+`alcGetCurrentContext()` 返回类型在 LWJGL2 是 `ALCcontext`、在 LWJGL3 是 `long`。
+改为反射，运行时自适应：
+
+```java
+Object v = alc10.getMethod("alcGetCurrentContext").invoke(null);
+if (v instanceof Long) return (((Long) v) == 0L) ? null : v;  // LWJGL3
+return v;                                                     // LWJGL2 / LWJGLX
+```
+
+**铁律**：绝不调用 `alcMakeContextCurrent` 切换环境，只读游戏已有 context，
+否则会抢走游戏音效通道导致全部变杂音。
+
+> Java Sound 在 FCL proot 环境完全不可用（`Mixer` 数量为 0），
+> 所以**必须**走游戏 OpenAL，没有别的路。
+
+**③ 二维码**
+
+`NeteaseLogin.makeQr()` 依赖 4 个 zxing 类。漏打包会导致
+`NoClassDefFoundError`，界面卡在 "Getting QR code..."。
+需完整打入 `com/google/zxing/`（268 个类）。
+
+**④ 3D 歌词 / 灵动岛**
+
+`LegacyText.pixelCharWidth(char)` 直接调 `FontRenderer.getCharWidth(char)`，
+而某些构建里该方法是 `private`。用 ASM 替换调用点 + 反射绕过：
+
+```
+改前：invokevirtual FontRenderer.getCharWidth(C)I
+改后：invokestatic  LegacyTextPatch.charWidth(LFontRenderer;C)I
+```
+
+返回类型必须保持 `int`（后面紧跟 `i2f`，改 float 会 `VerifyError`）。
+
+另外这两个功能默认关闭，需在 ClickGui 开启 `HudOverlay` / `WorldLyrics`。
+
+### 新增文件
+
+```
+music-patch/
+├── README.md                        完整技术文档（355 行）
+├── src/me/sorihiko/dango/
+│   ├── augustus/OpenAlContext.java          环境探测（反射版）
+│   ├── augustus/OpenAlAudioOutput.java      音频输出（反射版）
+│   └── legacy/LegacyTextPatch.java          getCharWidth 访问绕过
+└── tools/
+    ├── DangoInject2.java                    注入 AugustusModule
+    └── PatchLegacyText.java                 替换 getCharWidth 调用
+```
+
+### 发布
+
+Release `v1.0.1-musicfix` 附件：
+`OpenAugustus-b4.23.3-musicfix.jar`（180.1 MB）
+
+SHA256：`331601cce636458ea8ef8ad93a7385b031816a28b4332361087de8a09e69c9ef`
