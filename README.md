@@ -34,6 +34,13 @@
 > **重要**：3D 歌词和灵动岛默认关闭，需在 ClickGui → `RENDER` → `DangoMusic`
 > 中手动开启 `HudOverlay` 和 `WorldLyrics`。
 
+### 定制修复记录
+
+| 目录 | 内容 |
+|---|---|
+| [`music-patch/`](music-patch/) | DangoMusic 音乐插件接入（OpenAL 反射兼容、zxing、灵动岛/3D歌词） |
+| [`config-patch/`](config-patch/) | 配置系统修复（视觉参数丢失、保存静默失败、jar CRC 损坏、FCL 托盘崩溃） |
+
 ### 构建工具
 
 仓库自带两个辅助脚本（`tools/`）：
