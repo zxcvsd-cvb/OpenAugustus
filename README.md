@@ -41,6 +41,14 @@
 | [`music-patch/`](music-patch/) | DangoMusic 音乐插件接入（OpenAL 反射兼容、zxing、灵动岛/3D歌词） |
 | [`config-patch/`](config-patch/) | 配置系统修复（视觉参数丢失、保存静默失败、jar CRC 损坏、FCL 托盘崩溃） |
 
+### 关于「Augustus 是 MCP 形式」
+
+> 本项目**不是一个单独可执行的 jar 文件**，而是以 **MCP（Model Context Protocol）** 的形式
+> 接入 AI 助手工作流。
+> 仓库本身仍是完整可编译的 Java 源码（`mvn package` 可出 jar），
+> 但推荐通过 MCP 让 AI 直接读写源码、提 PR、触发 CI。
+> 详见 **[CI-AND-MCP.md](CI-AND-MCP.md)**。
+
 ### 构建工具
 
 仓库自带两个辅助脚本（`tools/`）：
@@ -67,7 +75,7 @@ mvn clean package
 | 文档 | 内容 |
 |---|---|
 | [CHANGELOG-CUSTOM.md](CHANGELOG-CUSTOM.md) | 所有新增 / 修复 / 删除的详细说明、根因分析 |
-| [CI-AND-MCP.md](CI-AND-MCP.md) | GitHub Actions 构建、分支保护、MCP 接入配置 |
+| [CI-AND-MCP.md](CI-AND-MCP.md) | GitHub Actions 构建、分支保护、**MCP 接入配置（推荐方式）** |
 | [version/README.md](version/README.md) | 版本清单 JSON 说明与 FCL 安装步骤 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南、提交规范、硬性约定 |
 | [music-patch/README.md](music-patch/README.md) | **DangoMusic 音乐插件接入修复**（音频/二维码/3D歌词）|
@@ -83,6 +91,8 @@ mvn clean package
 **必须使用 FCL 1.3.2.4**。其他版本对 caciocavallo（Java 的 AWT 兼容层）处理不同，
 `FileDialog`、字体渲染、托盘图标等几个我们注入过的点行为会变化。
 
+![FCL 版本 1.3.2.4](docs/images/fcl-version.jpg)
+
 #### 2. 打开这三个开关
 
 FCL 设置 → 全局游戏设置 → 勾上：
@@ -94,9 +104,13 @@ FCL 设置 → 全局游戏设置 → 勾上：
 原因：我们替换过 jar 里的字节码（改了 CRC / 类结构），
 完整性检查和 JVM/模组兼容性检查会把 jar 判成“被篡改”直接拦下。
 
+![三个不检查开关](docs/images/fcl-settings.jpg)
+
 #### 3. 渲染器选择 Krypton Wrapper
 
 FCL → 版本设置 → OpenGL实现方式（渲染器） → **Krypton Wrapper（OpenGL 3.1+）**
+
+![OpenGL 渲染器列表](docs/images/fcl-renderer.jpg)
 
 其他选项不要选：
 
