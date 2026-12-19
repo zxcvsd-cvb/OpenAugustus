@@ -139,7 +139,11 @@ public class ModuleConfigStorage extends JsonConfigFile {
          String str4 = str3;
          this.notifyConfigStatus(str4, info);
          System.out.println("Saved");
+         // 定制版双写：点 Save 后立刻把模块设置也落盘。
+         // 否则用户习惯直接杀后台，内存里的视觉参数会丢。
+         Augustus.getInstance().getConfigManager().moduleSettingsConfig.save();
       } catch (Exception e) {
+         System.err.print("[Augustus] Config save FAILED: ");
          e.printStackTrace();
       }
    }

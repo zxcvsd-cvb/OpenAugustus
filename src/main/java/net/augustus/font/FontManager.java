@@ -25,6 +25,8 @@ public class FontManager {
    public static CustomFontUtil consolas30TextField;
    public static CustomFontUtil rubikBold32;
    public static HashMap customFormattedFonts;
+   /** 字体名 -> 字体文件，用于懒加载（新增） */
+   public static HashMap customFontFiles;
    public static DynamicFontUtil tahomaArrayList;
    public static DynamicFontUtil productSansArrayList;
    public static DynamicFontUtil rubikArrayList;
@@ -130,9 +132,9 @@ public class FontManager {
                   customDynamicFonts.computeIfAbsent(fontName, (obj) -> {
                      return createCustomDynamicFont(file3, (String)obj);
                   });
-                  customFormattedFonts.computeIfAbsent(fontName, (obj2) -> {
-                     return createFormattedFont(font, (String)obj2);
-                  });
+                  // 懒加载：只登记名字 -> 文件，真正的 FormattedUnicodeFontRenderer
+                  // （每个要光栅化 4 x 8304 个字形）推迟到首次使用时构建
+                  customFontFiles.put(fontName, file3);
                } catch (Throwable e) {
                   e.printStackTrace();
                }
@@ -142,6 +144,37 @@ public class FontManager {
          }
       } catch (Throwable e2) {
          e2.printStackTrace();
+      }
+   }
+
+   /**
+    * 按需获取（并缓存）自定义字体的 FormattedUnicodeFontRenderer。
+    *
+    * <p>原实现（reloadCustomFonts 里的 computeIfAbsent）会在启动时把
+    * fonts/ 下所有字体的 4 种字重 x 8304 个字形全部光栅化，
+    * 17 个字体就是 564672 个字形，在 Android 上要卡近两分钟。
+    * 改为首次使用时才构建。</p>
+    */
+   public static FormattedUnicodeFontRenderer getOrCreateFormattedFont(String name) {
+      if (name == null) {
+         return null;
+      }
+      FormattedUnicodeFontRenderer renderer = (FormattedUnicodeFontRenderer)customFormattedFonts.get(name);
+      if (renderer != null) {
+         return renderer;
+      }
+      File file = (File)customFontFiles.get(name);
+      if (file == null) {
+         return null;
+      }
+      try {
+         Font awtFont = loadRawFontFile(file);
+         renderer = createFormattedFont(awtFont, name);
+         customFormattedFonts.put(name, renderer);
+         return renderer;
+      } catch (Throwable t) {
+         t.printStackTrace();
+         return null;
       }
    }
 
@@ -189,6 +222,7 @@ public class FontManager {
       setManagerStateFlags((int[])null);
       customDynamicFonts = new HashMap();
       customFormattedFonts = new HashMap();
+      customFontFiles = new HashMap();
       loadedFontFiles = new HashSet();
       CLIENT_DATA_DIR = ClientFileUtil.WORKING_DIR + Augustus.getInstance().getName().toLowerCase(Locale.ROOT);
    }

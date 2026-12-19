@@ -666,3 +666,126 @@ Release `v1.0.1-musicfix` 附件：
 `OpenAugustus-b4.23.3-musicfix.jar`（180.1 MB）
 
 SHA256：`331601cce636458ea8ef8ad93a7385b031816a28b4332361087de8a09e69c9ef`
+
+---
+
+## v1.0.3 — AI 转头录制修复 + 启动加速
+
+### 新增
+
+#### RotationRecorder 强制走 tick 快照（28 字段）
+
+**文件：**
+```
+src/main/java/net/augustus/modules/misc/RotationRecorder.java
+```
+
+**问题：**
+录制出来的 `data*` 文件只有 9 个字段：
+```
+['pitch','playerX','playerY','playerZ','targetX','targetY','targetZ','ticksExisted','yaw']
+```
+缺少 `movementInput` / `playerState` / `targetState` / `motionX/Y/Z` 等 19 个字段，
+AI 转头训练（`AiRotationFeatureExtractor`）用不了。
+
+**根因：**
+- `onTick2()` 只在 `frameRecording == false` 时才录制
+- `onMouseMove()` 只在 `frameRecording == true` 时录制
+- 配置文件里 `FrameRecording` 写的是 `false`，但运行期读到的是 `true`，
+  结果 `onTick2()` 直接跳过，`onMouseMove()` 走 `recordRenderFrame` 只录 9 字段
+
+**修复：**
+`onTick2()` 无条件调用 `recordTickOrFrame(false)`（走 `recordTickSnapshot`）；
+`onMouseMove()` 清空（不再按帧录）。
+
+验证：新录的 6 个文件全部 20 字段（含 `movementInput` / `playerState` / `entityState` / `AI_MOVESPEED`）。
+
+#### RotationRenderer FileDialog 兼容层
+
+**文件：**
+```
+src/main/java/net/augustus/modules/misc/RotationRendererHook.java   （新增）
+```
+
+Android / caciocavallo 下 `new FileDialog().setVisible(true)` 会直接 NPE。
+通过 ASM 注入替换 `setVisible` / `getDirectory` / `getFile` 三个调用，
+改为从 `augustus/rotation/` 取最新的录制文件。
+
+#### RotationRecorder 启用诊断
+
+**文件：**
+```
+src/main/java/net/augustus/modules/misc/RotationRecorderDiag.java   （新增）
+```
+
+开启 RotationRecorder 时把 rotation 目录状态、加载实体列表、玩家坐标打到聊天栏，
+方便确认 findTargetEntity 有没有目标。
+
+#### ArrayList 字体发光
+
+**文件：**
+```
+src/main/java/net/augustus/utils/render/GlowTextHelper.java   （新增）
+src/main/java/net/augustus/modules/render/ArrayList.java
+```
+
+- 新增 `Glow`（BooleanValue）与 `GlowStrength`（DoubleValue，默认 60，范围 1-100）
+- `GlowTextHelper.drawGlowOnly()` 在文字周围半径 3 内重绘，alpha 随距离衰减
+
+#### AI Settings 分组常显
+
+`KillAura.isAiSettingsGroupVisible()` 改为恒返回 `true`，
+切到 LegitTest 后 AI 设置分组也不再消失。
+
+#### RotationRecorder 解锁（出现在 MISC 列表里）
+
+`Module.registerInCategory()` 原来把 `RotationRecorder` 和 `RotationRenderer`
+两个都排除，导致 GUI 里根本找不到 RotationRecorder。
+现在只隐藏 `RotationRenderer`。
+
+#### RotationUtil 空列表保护
+
+`selectLeastUsedCandidate()` 空列表直接 `get(0)` 会抛 IndexOutOfBoundsException，
+改为返回 `null`。
+
+### 修复
+
+#### 启动卡 2 分钟（字体懒加载）
+
+**根因：**
+`FontManager.reloadCustomFonts()` 对 `augustus/fonts/` 下**每个** ttf：
+```
+FontManager.reloadCustomFonts()
+  → 17 个字体逐个 computeIfAbsent
+    → createFormattedFont()
+      → new FormattedUnicodeFontRenderer()
+        → 4 次 createUnicodeFont()   // regular/bold/italic/boldItalic
+          → addGlyphs(0, 8303)      // 8304 个字形
+          → loadGlyphs()            // 全部光栅化
+```
+**17 字体 × 4 字重 × 8304 字形 = 564,672 个字形**，全部在启动时同步光栅化。
+用户实际只用 2 个（ArrayList=Verdana Bold，NameTags=Arial）。
+
+**修复：**
+- `FontManager.reloadCustomFonts()` 不再预先构建，只把 `字体名 → File` 记入新增的 `customFontFiles`
+- 新增 `FontManager.getOrCreateFormattedFont(String)` 按需构建并缓存
+- `NameTags` 两处 `customFormattedFonts.get()` 改为 `getOrCreateFormattedFont()`
+
+**效果：** 启动时字形光栅化从 564,672 → 0；NameTags 首次渲染时才构建 1 个（33,216 字形）。
+实测启动跨度从 117 秒降到 16 秒（其余耗时另见下方“待办”）。
+
+#### RotationRecorder 录制时 Gson 无限递归崩溃
+
+**根因：**
+`recordTickSnapshot` 把 `movementInput` 整对象丢给 Gson：
+```
+MovementInputFromOptions → GameSettings → Minecraft → thePlayer → movementInput → ...
+```
+循环引用，Gson 反射序列化无循环检测，StackOverflow 到 JVM 层变成 `recursive segv. expanding stack`。
+
+**修复：**
+`RotationRecorderExclusionStrategy.shouldSkipClass()` 原来的值是 `"net.49pz"`（不存在的类名，
+永远返回 false，形同虚设），改为 `net.minecraft.client.settings.GameSettings`，
+从源头切断循环引用。
+
+---

@@ -68,8 +68,11 @@ public class RotationRenderer extends Module implements RenderListener, TickList
          this.toggle();
       } else {
          FileDialog fileDialog = new FileDialog((Frame)null);
-         fileDialog.setVisible(true);
-         File file = new File(fileDialog.getDirectory() + fileDialog.getFile());
+         // 定制版：Android / caciocavallo 下 FileDialog 会 NPE，
+         // 改成 RotationRendererHook 直接返回 rotation/ 下最新的录制文件
+         RotationRendererHook.noop(fileDialog, true);
+         File file = new File(RotationRendererHook.getLatestDir(fileDialog)
+              + RotationRendererHook.getLatestName(fileDialog));
 
          try {
             this.recordedRotations.clear();

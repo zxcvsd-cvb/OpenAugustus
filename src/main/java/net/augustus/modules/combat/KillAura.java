@@ -3458,7 +3458,9 @@ public class KillAura
    }
 
    private boolean isAiSettingsGroupVisible() {
-      return this.randomizeMode.getSelectedValue().equals("AI");
+      // 定制版：恒为 true，AI Settings 分组常显。
+      // 原版仅在 Randomize==AI 时显示，切到 LegitTest 就消失了。
+      return true;
    }
 
    private boolean isTurboPlayerResponseVisible() {

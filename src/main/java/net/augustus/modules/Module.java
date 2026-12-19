@@ -240,7 +240,9 @@ public abstract class Module extends AbstractFeature implements MC, Comparable {
 
    private void registerInCategory() {
       Augustus.getInstance().getClass();
-      if (!(this instanceof RotationRecorder) && !(this instanceof RotationRenderer)) {
+      // 定制版：只隐藏 RotationRenderer，RotationRecorder 需要出现在 MISC 里
+      // （原版两个都排除，导致 RotatationRecorder 在 GUI 里根本找不到）
+      if (!(this instanceof RotationRenderer)) {
          this.categorys.getModules().add(this);
          this.categorys.getDisplayModules().add(this);
       }

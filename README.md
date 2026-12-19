@@ -13,8 +13,8 @@
 
 | 类型 | 内容 |
 |---|---|
-| ➕ **新增** | NameProtect 模块（从 Zak0 移植）、自定义主菜单图片背景、背景选择持久化 |
-| 🔧 **修复** | NameProtect 开启不生效、自定义背景不显示、退出后背景重置、配置保存丢失、1.9+ 服务器血量显示 |
+| ➕ **新增** | NameProtect 模块（从 Zak0 移植）、自定义主菜单图片背景、背景选择持久化、AI 转头训练数据修复、字体懒加载加速启动 |
+| 🔧 **修复** | NameProtect 开启不生效、自定义背景不显示、退出后背景重置、配置保存丢失、1.9+ 服务器血量显示、RotationRecorder 录制崩溃、启动卡 2 分钟 |
 | ➖ **删除** | 视频背景功能（JavaCV/FFmpeg，减少 23 MB）、音乐模块、LOF 视觉主题（导致崩溃已回滚） |
 
 ### DangoMusic 音乐插件
@@ -73,6 +73,50 @@ mvn clean package
 | [music-patch/README.md](music-patch/README.md) | **DangoMusic 音乐插件接入修复**（音频/二维码/3D歌词）|
 
 
+### Android 使用教程（FCL 启动器）
+
+> 这一版是给 Android 手机跑 FCL（Fold Craft Launcher）定制的。
+> 下面三步是**必须**的，否则会崩、会刷贴图、会卡死。
+
+#### 1. 启动器版本要求
+
+**必须使用 FCL 1.3.2.4**。其他版本对 caciocavallo（Java 的 AWT 兼容层）处理不同，
+`FileDialog`、字体渲染、托盘图标等几个我们注入过的点行为会变化。
+
+#### 2. 打开这三个开关
+
+FCL 设置 → 全局游戏设置 → 勾上：
+
+- ✅ **不检查游戏完整性**
+- ✅ **不检查 JVM 兼容性**
+- ✅ **不检查模组兼容性**
+
+原因：我们替换过 jar 里的字节码（改了 CRC / 类结构），
+完整性检查和 JVM/模组兼容性检查会把 jar 判成“被篡改”直接拦下。
+
+#### 3. 渲染器选择 Krypton Wrapper
+
+FCL → 版本设置 → OpenGL实现方式（渲染器） → **Krypton Wrapper（OpenGL 3.1+）**
+
+其他选项不要选：
+
+| 选项 | 为什么不选 |
+|---|---|
+| Holy GL4ES | 仅限旧版 MC，1.8.9 上 GL 版本过低，跑不了大多数 GLSL 背景 shader |
+| VirGLRenderer | 需要额外驱动，手机端性能损失大 |
+| VGPU | 仅支持 1.17- |
+| Kopper Zink | 部分 Mali 驱动不兼容 |
+| Freedreno | 仅限 Adreno 6xx（a616-a660），MTK 的 Mali-G57 用不了 |
+
+> 本项目的开发和验证环境：Oppo PKD110 / MT6835（Mali-G57 MC2）/ Android 15 / FCL 1.3.2.4。
+
+#### 4. 内存建议
+
+FCL → 版本设置 → 内存建议不低于 **2048MB**。
+首次进入世界（加载字体/资源）会略有停顿，之后正常。
+
+---
+
 ### 功能使用
 
 **自定义主菜单背景：**
@@ -83,6 +127,21 @@ mvn clean package
 
 **NameProtect：**
 `Client 菜单 → Misc → NameProtect`，开启后设置替换名称。
+
+**AI 转头（KillAura）：**
+1. `ClickGui → COMBAT → KillAura`，打开（M_T = true）
+2. 同一模块内找到 `Randomize` 下拉框，从 `None` 改成 **`AI`**
+3. `Model` 可选 `augustus-default` / `augustus-targeted` / `augustus-aggressive` / `augustus-advanced`
+4. 保存配置（点 Save，不要直接杀后台）
+
+> 注意：`Randomize=None` 时 AI 模型不会参与任何运算。
+> 另外 `AISettings` 分组已改为**常显**，切到 LegitTest 也不会消失。
+
+**AI 转头训练录制（RotationRecorder）：**
+1. `ClickGui → MISC → RotationRecorder` 打开
+2. 默认强制按 tick 录制（28 字段快照，包含 `movementInput` / `playerState`）
+3. 录制文件在 `<游戏目录>/augustus/rotation/data<时间戳>`
+4. 训练脚本在 `Download/openaug/ai-train/`
 
 ---
 

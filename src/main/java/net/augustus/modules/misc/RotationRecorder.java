@@ -122,6 +122,7 @@ public class RotationRecorder extends Module implements TickListener, ClickListe
       this.finishAndCloseRecording();
       this.savedFramerateLimit = mc.gameSettings.limitFramerate;
       mc.gameSettings.limitFramerate = 60;
+      RotationRecorderDiag.run();
    }
 
    @Override
@@ -144,10 +145,11 @@ public class RotationRecorder extends Module implements TickListener, ClickListe
 
    @Override
    public void onTick2() {
-      if (!this.frameRecording.getValue()) {
-         boolean value = this.frameRecording.getValue();
-         this.recordTickOrFrame(value);
-      }
+      // 强制按 tick 录制（28 字段快照）。
+      // 原版这里会在 frameRecording=true 时跳过，而运行期该值因为配置覆盖
+      // 实际为 true，导致 onTick2 什么也不做；同时 onMouseMove 走按帧路径
+      // 只录 9 字段（缺 movementInput / playerState 等），AI 转头训练用不了。
+      this.recordTickOrFrame(false);
    }
 
    @Override
@@ -163,10 +165,7 @@ public class RotationRecorder extends Module implements TickListener, ClickListe
 
    @Override
    public void onMouseMove() {
-      if (this.frameRecording.getValue()) {
-         boolean value = this.frameRecording.getValue();
-         this.recordTickOrFrame(value);
-      }
+      // 按帧录制已禁用：只走 onTick2 的 28 字段快照路径
    }
 
    private void recordTickOrFrame(boolean flag) {

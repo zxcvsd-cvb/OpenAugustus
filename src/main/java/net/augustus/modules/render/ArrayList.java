@@ -21,6 +21,7 @@ import net.augustus.render.RenderUtil;
 import net.augustus.utils.render.BlurShadowManager;
 import net.augustus.Augustus;
 import net.augustus.utils.render.GlStateSaver;
+import net.augustus.utils.render.GlowTextHelper;
 import net.augustus.ui.GuiIngameHook;
 import net.augustus.settings.SettingChangeListener;
 import net.augustus.events.listeners.GuiScaleListener;
@@ -28,6 +29,7 @@ import net.augustus.settings.SettingVisibilityCondition;
 import net.augustus.utils.animation.EasingType;
 import net.augustus.utils.animation.AnimationUtil;
 import net.augustus.settings.BooleanValue;
+import net.augustus.settings.DoubleValue;
 import net.augustus.settings.BooleansSetting;
 import net.augustus.settings.StringValue;
 import net.minecraft.client.gui.FontRenderer;
@@ -65,6 +67,10 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
    public final StringValue scale;
    public final StringValue fontSize;
    public final BooleanValue fontShadow;
+   /** 字体发光（新增） */
+   public final BooleanValue glow;
+   /** 发光强度（新增） */
+   public final DoubleValue glowStrength;
    public final BooleansSetting toggleAnimation2;
    public final StringValue animationTime;
    private final GlStateSaver glStateSaver;
@@ -190,6 +196,8 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
       SettingVisibilityCondition condition12 = () -> this.isFontSizeVisible();
       this.fontSize = stringValue4.visibleWhen(condition12);
       this.fontShadow = new BooleanValue(this, "FontShadow", true);
+      this.glow = new BooleanValue(this, "Glow", false);
+      this.glowStrength = new DoubleValue(this, "GlowStrength", 60.0, 1.0, 100.0, 0);
       BooleansSetting booleansSetting5 = new BooleansSetting(this, "ToggleAnimation", "easeInOutBack", AnimationUtil.getEasingNames(true));
       listener = () -> this.needsAnimationReset = true;
       SettingChangeListener listener7 = listener;
@@ -436,6 +444,9 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
                         double d3 = d2;
                         double d4 = d;
                         String str2 = displayName2;
+                        if (this.glow.getValue()) {
+                           GlowTextHelper.drawGlowOnly(customFont3, str2, d4, d3, n11, 3, (int) this.glowStrength.getValue());
+                        }
                         customFont3.drawString(str2, d4, d3, n11, value3);
                         String formattedSuffix3 = module3.getFormattedSuffix();
                         if (!formattedSuffix3.isEmpty()) {
@@ -449,6 +460,9 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
                            int n12 = n10;
                            double d5 = d2;
                            double d6 = d;
+                           if (this.glow.getValue()) {
+                              GlowTextHelper.drawGlowOnly(customFont3, formattedSuffix3, d6, d5, n12, 3, (int) this.glowStrength.getValue());
+                           }
                            customFont3.drawString(formattedSuffix3, d6, d5, n12, value4);
                         }
                      } else {

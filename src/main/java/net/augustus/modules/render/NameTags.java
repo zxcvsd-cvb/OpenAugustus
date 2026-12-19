@@ -167,11 +167,11 @@ public class NameTags extends Module {
       BooleansSetting font2 = this.font;
       String[] strings = (String[])list2.toArray(new String[0]);
       font2.setOptions(strings);
-      this.customFontRenderer = (FormattedUnicodeFontRenderer)FontManager.customFormattedFonts.get(this.font.getSelectedValue());
+      this.customFontRenderer = FontManager.getOrCreateFormattedFont(this.font.getSelectedValue());
    }
 
    private void updateSelectedFont() {
-      this.customFontRenderer = (FormattedUnicodeFontRenderer)FontManager.customFormattedFonts.get(this.font.getSelectedValue());
+      this.customFontRenderer = FontManager.getOrCreateFormattedFont(this.font.getSelectedValue());
    }
 
    public boolean isRenderableEntity(Entity entity) {

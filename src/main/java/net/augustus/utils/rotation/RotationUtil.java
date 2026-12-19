@@ -1580,6 +1580,10 @@ public class RotationUtil implements MC {
    }
 
    private RotationDeltaCandidate selectLeastUsedCandidate(ArrayList list, float f, float f2) {
+      // 空列表保护：原版直接 get(0) 会抛 IndexOutOfBoundsException
+      if (list == null || list.isEmpty()) {
+         return null;
+      }
       list.sort(Comparator.comparingDouble(obj -> ((RotationDeltaCandidate)obj).computeHitScore(f, f2)));
       return (RotationDeltaCandidate)list.get(0);
    }
