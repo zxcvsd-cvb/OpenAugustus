@@ -13,9 +13,27 @@
 
 | 类型 | 内容 |
 |---|---|
-| ➕ **新增** | NameProtect 模块（从 Zak0 移植）、自定义主菜单图片背景、背景选择持久化、AI 转头训练数据修复、字体懒加载加速启动 |
-| 🔧 **修复** | NameProtect 开启不生效、自定义背景不显示、退出后背景重置、配置保存丢失、1.9+ 服务器血量显示、RotationRecorder 录制崩溃、启动卡 2 分钟 |
+| ➕ **新增** | NameProtect 模块（从 Zak0 移植）、自定义主菜单图片背景、背景选择持久化、AI 转头训练数据修复、字体懒加载加速启动、**Geist 4.24.0 全套移植**（WeaponModel / 渲染优化 / 事件系统 / 配置迁移 / HUD 自定义图片） |
+| 🔧 **修复** | NameProtect 开启不生效、自定义背景不显示、退出后背景重置、配置保存丢失、1.9+ 服务器血量显示、RotationRecorder 录制崩溃、启动卡 2 分钟、移植后启动崩/分辨率错位/JOML 缺失/LWJGLX 缺方法 |
 | ➖ **删除** | 视频背景功能（JavaCV/FFmpeg，减少 23 MB）、音乐模块、LOF 视觉主题（导致崩溃已回滚） |
+
+### Geist 4.24.0 移植（v1.0.4）
+
+把上游 `hao016-debug/openaugustus-b4.23.3` 的 **Geist v4.24.0**（`7e2857a`，
+89 个改动文件 → 169 class + 4 资源）以**纯字节码方式**移植进本定制版，
+并完整保留本仓库的全部定制补丁。
+
+| 类型 | 内容 |
+|---|---|
+| 新模块 | `WeaponModel`（+39 个武器模型渲染类）、`RenderOptimization`（+7 个渲染优化类）、`TimerRangeV3`、`Particles`、`PointerESP`、`PrevFallPos`、`AutoReport`、`ClientSettings`、`Radio` |
+| 新基建 | 事件系统（`EventRunTick` / `EventPostTick` / `EventRunGameLoop` / `EventBestClickTiming`）、`ConfigSchemaMigration`、Discord RPC、`HUD` 自定义图片 |
+| 依赖 | 内嵌 **JOML 1.10.9**（142 class，WeaponModel 需要） |
+| 修复 | `ClientHoliday.NONE` 缺失、`VisGraph.setLimitScan` 缺失、分辨率错位、`glVertexPointer(DoubleBuffer)` 缺失 |
+
+完整移植记录、验证方式与踩坑见 **[GEIST-PORT.md](GEIST-PORT.md)**。
+
+> `WeaponModel` 要看到模型还需额外资源包 `blockdelta-config-assets.zip`（336 MB），
+> 放到 `<游戏目录>/config/model/`（**不要解压**）。
 
 ### DangoMusic 音乐插件
 
@@ -75,6 +93,7 @@ mvn clean package
 | 文档 | 内容 |
 |---|---|
 | [CHANGELOG-CUSTOM.md](CHANGELOG-CUSTOM.md) | 所有新增 / 修复 / 删除的详细说明、根因分析 |
+| [GEIST-PORT.md](GEIST-PORT.md) | **Geist 4.24.0 移植记录**（范围、冲突处理、验证、工具链） |
 | [CI-AND-MCP.md](CI-AND-MCP.md) | GitHub Actions 构建、分支保护、**MCP 接入配置（推荐方式）** |
 | [version/README.md](version/README.md) | 版本清单 JSON 说明与 FCL 安装步骤 |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | 贡献指南、提交规范、硬性约定 |

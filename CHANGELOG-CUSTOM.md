@@ -789,3 +789,55 @@ MovementInputFromOptions → GameSettings → Minecraft → thePlayer → moveme
 从源头切断循环引用。
 
 ---
+
+---
+
+## v1.0.4 — Geist 4.24.0 移植（WeaponModel / 渲染优化 / 配置迁移）
+
+> 上游：`hao016-debug/openaugustus-b4.23.3` @ `7e2857a`（Geist v4.24.0）
+> 详细技术文档见 **[GEIST-PORT.md](GEIST-PORT.md)**。
+> 全流程为**纯字节码移植**（无上游源码编译），每一步都经 JDK17 `-Xverify:all` 校验。
+
+### 新增
+
+| 内容 | 说明 |
+|---|---|
+| **WeaponModel 模块** | 第一/第三人称武器模型替换，含 39 个 `xyz.daikirai.render.weaponmodel.*` 渲染类（RbmModel / PlayerLimbSlicer / WeaponAnimationSet / WeaponSoundEngine / BDM 动作库） |
+| **渲染优化包** | `net.augustus.render.optimization.*`（EntityCullingManager / ChunkUpdateBudget / SkyColorCache / VisibleChunkReuse …）+ `RenderOptimization` 模块 |
+| **事件系统** | `EventRunTick` / `EventPostTick` / `EventRunGameLoop` / `EventBestClickTiming` 及 4 个 listener，挂到 `Minecraft.runTick` / `runGameLoop` |
+| **TimerRangeV3** | 新版延迟模块（`modules/latency/`） |
+| **其他新模块** | `Particles`、`PointerESP`、`PrevFallPos`、`AutoReport`、`ClientSettings`、`Radio`（+`RadioStreamThread`） |
+| **配置迁移** | `ConfigSchemaMigration` + `ConfigFormatV2` 更新，旧配置自动升级 |
+| **Discord RPC** | `DiscordRpcManager` / `DiscordRpcCallbackThread` + `NoDiscordRPC` 模块 |
+| **HUD 自定义图片** | HUD `Mode` 新增 `Custom Image`，读 `augustus/pictures/hud/` 下的 png/jpg/jpeg |
+| **JOML 1.10.9** | 142 个 `org/joml/*` 类打进 jar（WeaponModel 依赖，FCL classpath 里没有） |
+
+### 修复（移植过程中的兼容问题）
+
+| # | 问题 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | `NoSuchFieldError: NONE` 启动崩 | geist 的 `ClientHoliday` 是 7 项枚举（含 `NONE`），本仓库 jar 是旧 6 项 | 补 `NONE` 字段 + `<clinit>` 构造 + `$values()` 6→7 |
+| 2 | `NoSuchMethodError: VisGraph.setLimitScan` | geist `RenderGlobal` 新增调用 | 补 `limitScan` 字段 + setter |
+| 3 | 界面只占屏幕左下角 1/4 | geist `Minecraft` 覆盖掉 `syncWindowSizeWithSurface` / `setInitialDisplayMode` 两处 FCL 校正补丁 | 两方法从旧 jar 克隆回 + `runGameLoop` 开头插调用 |
+| 4 | `NoClassDefFoundError: org/joml/Matrix4f` | WeaponModel 依赖 JOML，FCL classpath 无 | joml 1.10.9 的 142 个类打进 jar |
+| 5 | `NoSuchMethodError: GL11.glVertexPointer(DoubleBuffer)` 主菜单崩 | geist 把 `RenderUtil.drawRoundedRectGl` 改成顶点数组，但 FCL 的 LWJGLX 兼容层没有 `DoubleBuffer` 重载 | 该两方法换回立即模式实现 |
+
+### 保留的定制（在 geist 版本上重新打回）
+
+`KillAura`（AI 设置常显）、`RotationUtil`（空表保护）、`ModuleConfigStorage`（双写保存）、
+`ArrayList`（Glow 字体发光）、`ModuleManager`（5 个自定义模块）、`Augustus`（apiKeys / questManager /
+customBackgroundManager / dangoMusic / getUser*）、`Entity` + `RendererLivingEntity`（NameProtect 注入）、
+`PlayerUtil`（多模式血量 + readScore）、`ClientHoliday` / `VisGraph` 补全。
+
+### 验证
+
+- 169 个 geist 类 + 全部定制类 JDK17 `-Xverify:all` 加载通过
+- 全 jar 反向符号检查：类/字段/方法缺失 **0**
+- `ClientHoliday.values()` = 7 项含 `NONE`；`Augustus` 字段/方法运行时行为与旧版一致
+- jar `testzip` 无损坏；实机启动到主菜单，`ScaledResolution` 2214×994 / scale 2 正确
+
+### 已知问题
+
+- **其他玩家（大厅 NPC 假人）皮肤显示为白色** —— 日志无 skin/texture 异常，定位中
+- `WeaponModel` 要看到模型需额外资源包 `blockdelta-config-assets.zip`（336 MB）放到
+  `<游戏目录>/config/model/`（**不要解压**）
