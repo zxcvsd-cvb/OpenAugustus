@@ -87,3 +87,16 @@ src/main/resources/assets/augustus/ChangeLog.txt
 src/main/resources/assets/onyx/shaders/core/weapon_model.fsh
 src/main/resources/assets/onyx/shaders/core/weapon_model.vsh
 src/main/resources/assets/rendersystem/impl/box.frag
+class:net/augustus/discord/DiscordRpcCallbackThread
+class:net/augustus/modules/fun/AutoReport
+class:net/augustus/modules/misc/ClientSettings
+class:net/augustus/modules/misc/Radio
+class:net/augustus/modules/render/RenderOptimization
+class:net/augustus/render/optimization/ChunkUpdateBudget
+class:net/augustus/render/optimization/EntityCullingManager
+class:net/augustus/render/optimization/RenderOptimizationState
+class:net/augustus/render/optimization/SkyColorCache
+class:net/augustus/render/optimization/VisibleChunkReuse
+class:net/augustus/vendor/ClientUserProfile
+class:net/augustus/vendor/crypto/ConfigAesCipher
+class:net/augustus/settings/options/PingFlushConditionOption
