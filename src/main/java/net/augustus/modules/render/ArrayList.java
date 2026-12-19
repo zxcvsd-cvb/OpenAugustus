@@ -29,7 +29,6 @@ import net.augustus.settings.SettingVisibilityCondition;
 import net.augustus.utils.animation.EasingType;
 import net.augustus.utils.animation.AnimationUtil;
 import net.augustus.settings.BooleanValue;
-import net.augustus.settings.DoubleValue;
 import net.augustus.settings.BooleansSetting;
 import net.augustus.settings.StringValue;
 import net.minecraft.client.gui.FontRenderer;
@@ -70,7 +69,7 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
    /** 字体发光（新增） */
    public final BooleanValue glow;
    /** 发光强度（新增） */
-   public final DoubleValue glowStrength;
+   public final StringValue glowStrength;
    public final BooleansSetting toggleAnimation2;
    public final StringValue animationTime;
    private final GlStateSaver glStateSaver;
@@ -197,7 +196,7 @@ public class ArrayList extends Module implements GuiScaleListener, RenderListene
       this.fontSize = stringValue4.visibleWhen(condition12);
       this.fontShadow = new BooleanValue(this, "FontShadow", true);
       this.glow = new BooleanValue(this, "Glow", false);
-      this.glowStrength = new DoubleValue(this, "GlowStrength", 60.0, 1.0, 100.0, 0);
+      this.glowStrength = new StringValue(this, "GlowStrength", 60.0, 1.0, 100.0, 0);
       BooleansSetting booleansSetting5 = new BooleansSetting(this, "ToggleAnimation", "easeInOutBack", AnimationUtil.getEasingNames(true));
       listener = () -> this.needsAnimationReset = true;
       SettingChangeListener listener7 = listener;
