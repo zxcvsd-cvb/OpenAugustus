@@ -100,3 +100,4 @@ class:net/augustus/render/optimization/VisibleChunkReuse
 class:net/augustus/vendor/ClientUserProfile
 class:net/augustus/vendor/crypto/ConfigAesCipher
 class:net/augustus/settings/options/PingFlushConditionOption
+class:net/augustus/utils/RadioStreamThread
