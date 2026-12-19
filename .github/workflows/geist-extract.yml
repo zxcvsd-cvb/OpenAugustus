@@ -1,0 +1,25 @@
+name: Geist Classes Extract
+
+on:
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Geist jar
+        run: |
+          curl -L -o geist.jar "https://github.com/hao016-debug/openaugustus-b4.23.3/releases/download/v4.24.0-geist/OpenAugustus-Geist.jar"
+          ls -la geist.jar
+
+      - name: Extract changed classes
+        run: python3 tools/extract_geist_classes.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geist-classes
+          path: geist-classes.zip
+          retention-days: 5
