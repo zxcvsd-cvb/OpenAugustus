@@ -35,6 +35,18 @@
 > `WeaponModel` 要看到模型还需额外资源包 `blockdelta-config-assets.zip`（336 MB），
 > 放到 `<游戏目录>/config/model/`（**不要解压**）。
 
+### Geist 4.24.2 移植（v1.0.5）
+
+在 v1.0.4 基线上继续并入上游 **Geist b4.24.1 + b4.24.2**：
+
+| 类型 | 内容 |
+|---|---|
+| 新增 | **JelloBounce HUD 风格**（Hotbar / PotionHUD / Scoreboard / TargetHUD / Notifications）、**KillAura AutoBlock Predict2**、附魔物品渲染修复、通知系统四风格重写（Default / Old / Classic / LiquidWave） |
+| 修复 | 配置加载残留（`ConfigFormatV2.shouldLoadProperty`）、启动慢 58 秒（字形懒加载）、ClickGui 乱码、`ModuleSettingsConfigSection.save()V` 缺失、2 个合成类缺失、AI 设置组常显 |
+| 合并 | `GuiIngame` 合入 4.24.2 逻辑：JelloBounce Hotbar 生效时替换原版 HUD，并把动作栏消息转发给 `Hotbar.onOverlayMessage` |
+
+完整记录见 **[GEIST-4.24.2-PORT.md](GEIST-4.24.2-PORT.md)**。
+
 ### DangoMusic 音乐插件
 
 本版本接入了 DangoMusic 音乐插件，支持网易云 / QQ 音乐 / 酷狗三音源、

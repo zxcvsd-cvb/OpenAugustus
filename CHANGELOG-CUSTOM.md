@@ -841,3 +841,63 @@ customBackgroundManager / dangoMusic / getUser*）、`Entity` + `RendererLivingE
 - **其他玩家（大厅 NPC 假人）皮肤显示为白色** —— 日志无 skin/texture 异常，定位中
 - `WeaponModel` 要看到模型需额外资源包 `blockdelta-config-assets.zip`（336 MB）放到
   `<游戏目录>/config/model/`（**不要解压**）
+
+---
+
+## v1.0.5 — Geist 4.24.2 移植 + 配置 / 字体修复（2027-01-02）
+
+> 上游：`hao016-debug/openaugustus-b4.23.3` — Geist **b4.24.1**（`706deaf`）与 **b4.24.2**（`v4.24.2-geist`）
+> 技术细节与合并记录见 **[GEIST-4.24.2-PORT.md](GEIST-4.24.2-PORT.md)**。
+> 本轮仍为纯字节码合并（无上游源码编译），每个改动类均通过 JDK17 `-Xverify:all` 校验。
+
+### 新增 / 更新（Geist 4.24.2 移植）
+
+| 内容 | 说明 |
+|---|---|
+| **JelloBounce HUD 风格** | `Hotbar` / `PotionHUD` / `Scoreboard` / `TargetHUD` / `Notifications` 五处可选 JelloBounce 外观。新增 `JelloBounceHotbarRenderer`（+3 内部类）、`JelloBouncePotionRenderer`（+2）、`JelloBounceScoreboardRenderer`、`JelloBounceTargetHudMode`、`JelloBounceFont`、`JelloBounceText` 共 11 个类，`assets/augustus/hud/jello/*` 图标资源与 `sfprodisplay-{medium,regular}.ttf` |
+| **KillAura AutoBlock Predict2** | hurt-resist 计时、ping 补偿、可选 pre/post block lag；新增 `predictBlocking` / `predictRequireRightClick` / `onPredict2HurtPacket` / `resetPredict2` |
+| **HUD 替换整合** | `GuiIngame` 合入 4.24.2 逻辑：JelloBounce Hotbar 生效时隐藏原版 HUD（生命/饥饿/护甲等 `renderPlayerStats`、原版快捷栏、物品提示、动作栏消息），`setRecordPlaying` 把消息转发 `Hotbar.onOverlayMessage` |
+| **附魔物品渲染修复** | `RenderItem` 及 9 个内部类同步 4.24.2 版本（修复附魔物品在背包里渲染成黑色方块） |
+
+### 新增 / 更新（Geist 4.24.1 部分移植）
+
+| 内容 | 说明 |
+|---|---|
+| **通知系统重写** | `Notifications` 支持 Default / Old / Classic / LiquidWave 四种 Style；新增 neo 渲染类（`Anim` / `Ease` / `NeoPalette` / `NeoText` / `NeoTypeface` / `TtfFont`）与 3 套字体（googlesans-flex / materialicons / misans，共 8.9 MB） |
+| **配置加固** | `ConfigIntegrityValidator` / `ConfigSerializationException` / `ConfigStorageException`，配置链 try/catch、原子写、旧配置 schema 迁移 |
+| **Blur / Shadow 修复** | 边缘渲染、圆角抗锯齿、GL 状态还原（glsl / frag + `BlurShaderRenderer` / `BlurShadowManager` / `SeparableBlurPass` / `RoundRectShader` / `ColorUtil`） |
+| **crypto 依赖** | 带入 `ClipboardConfigCodec` 需要的 `net/augustus/vendor/crypto/*` 6 个类（`CustomBase64` 等） |
+
+### 修复
+
+| # | 问题 | 根因 | 修法 |
+|---|---|---|---|
+| 1 | 加载命名配置后仍带上个配置的参数 / 视觉 | `ConfigFormatV2.shouldLoadProperty` 对模块节点返回 `Module.isLoadFromConfig()`（`M_C`），而 `M_C` 本身是不加载的叶子 → 262 个模块里 245 个 `M_C=false`，加载时整块跳过 | 重写 `shouldLoadProperty`：除 `M_K`（按键，仍受 `ClientSettings.loadKeysFromConfigs` 控制）外全部放行 |
+| 2 | 启动慢（固定 ~58 秒空档） | 启动时 29 个字体 + 17 个自定义 ttf 全部 `addGlyphs(0,8303)+addGlyphs("❤")+loadGlyphs()` 同步光栅化 | `UnicodeFontRenderer` 构造器不再加载字形，改到首次 `drawString` 时一次性加载（`glyphsLoaded` 标记） |
+| 3 | ClickGui 模块名乱码（上一版「按字符串增量加载」导致） | slick `GlyphPage` 依赖整体排队状态，多次增量 `addGlyphs/loadGlyphs` 与其假设不兼容 | 回到一次性加载，只延后到首次绘制（同上条） |
+| 4 | JelloBounce 字体类调 `DynamicFontUtil.ensureGlyphs` 缺方法 | 本地 `DynamicFontUtil` 没有 4.24.2 新增接口 | 补 `ensureGlyphs(String)` 空桩（本地字体仍走懒加载） |
+| 5 | `NoSuchMethodError: ModuleSettingsConfigSection.save()V` | 4.24.1 把 `save()` 返回值 void→boolean，定制版「双写」补丁仍调用旧签名 | 加 `save()V` 桥接方法（内部调 `save()Z`） |
+| 6 | Radio / CustomBase64Encoder 运行时报 `NoClassDefFoundError` | 4.24.1 的合成构造签名引用 `RadioStreamThreadSynthetic` / `CustomBase64EncoderSynthetic`，这两个类没带进来 | 补进 jar |
+| 7 | 启动日志多出 `[Config] Integrity check failed: Duplicate property 'ClientSettings'` | 4.24.1 `reportConfigIntegrity()` 对定制模块误判重复 | 去掉该调用（方法保留） |
+| 8 | KillAura 4.24.2 版丢了「AI 设置分组常显」 | geist 版按 `randomizeMode == "AI"` 控制显隐 | 重打 `isAiSettingsGroupVisible() → true` |
+
+### 保留的定制（在 4.24.x 版本上重打）
+
+`KillAura`（AI 设置组常显）、`ModuleManager`（5 个自定义模块）、`Augustus`（apiKeys / questManager / customBackgroundManager / dangoMusic / getUser*）、
+`Entity` + `RendererLivingEntity`（NameProtect 注入）、`PlayerUtil`（多模式血量 + readScore）、`ArrayList`（Glow 发光）、
+`ModuleConfigStorage`（双写保存）、`ModuleSettingsConfigSection`（allowAll 过滤）、`HolidayDetector` / `renderHalloweenPumpkinOverlay`、
+`ClientHoliday.NONE`、`VisGraph.setLimitScan`、`Minecraft` 分辨率校正、`RenderUtil` 立即模式圆角矩形。
+
+### 验证
+
+- JDK17 `-Xverify:all` LOADED：`GuiIngame` / `Hotbar` / `ModuleManager` / `JelloBounceText` / `Radio` / `RadioStreamThread` / `CustomBase64` / `CustomBase64Encoder` / `KillAura`
+- 4.24.2 新增/替换类符号闭包：前向 / 反向引用 0 缺失
+- 全 jar 引用扫描：缺失类引用 0（JDK 自带类除外）
+- jar `testzip` 无损坏，44489 条目，203,613,614 B，SHA-256 `15b6bcdbcf8b6b5a7206c16858935b514eade097f6e57cd94b908a4e7914352a`
+
+### 未移植 / 已知问题
+
+- **4.24.1 的 MCP 桥**（`net/augustus/mcp/*`，19 个类）未移植：桌面 JRE 的 HTTP 服务端点，FCL 上无使用场景。
+- **4.24.1 的 Music Player**（`net/augustus/music/*` + `MusicPlayer`，38 个类）未移植：上游用 `javax.sound.sampled`，FCL 的 JRE8 没有可用 mixer；本版继续使用 DangoMusic。
+- `net/augustus/vendor/crypto/*` 只带入 `ClipboardConfigCodec` 需要的 6 个类，其余 70 个（在线配置用）未带入。
+- 4.24.1 重建基线时未带入的手机端旧补丁（待补）：UNoise4 转头模式、服务器列表 favicon BOM 修复（`ServerIconUtil`）、皮肤签名绕过、MotionBlur 钩子、退出调用 `Augustus.stop()`。
